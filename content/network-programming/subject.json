@@ -1,0 +1,192 @@
+{
+  "id": "network-programming",
+  "title": "Network Programming",
+  "code": "CACS 355",
+  "program": "BCA, Semester VI",
+  "university": "Tribhuvan University",
+  "exam": {
+    "fullMarks": 60,
+    "passMarks": 24,
+    "time": "3 hours",
+    "groups": [
+      {
+        "id": "B",
+        "rule": "Attempt any six",
+        "pattern": "6 × 5 = 30"
+      },
+      {
+        "id": "C",
+        "rule": "Attempt any two",
+        "pattern": "2 × 10 = 20"
+      }
+    ]
+  },
+  "units": [
+    {
+      "unit": 1,
+      "title": "Introduction",
+      "hours": 3
+    },
+    {
+      "unit": 2,
+      "title": "Internet Addresses",
+      "hours": 4
+    },
+    {
+      "unit": 3,
+      "title": "URLs and URIs",
+      "hours": 5
+    },
+    {
+      "unit": 4,
+      "title": "HTTP",
+      "hours": 2
+    },
+    {
+      "unit": 5,
+      "title": "URLConnections",
+      "hours": 5
+    },
+    {
+      "unit": 6,
+      "title": "Socket for Clients",
+      "hours": 5
+    },
+    {
+      "unit": 7,
+      "title": "Socket for Servers",
+      "hours": 5
+    },
+    {
+      "unit": 8,
+      "title": "Secure Socket",
+      "hours": 4
+    },
+    {
+      "unit": 9,
+      "title": "Nonblocking I/O",
+      "hours": 3
+    },
+    {
+      "unit": 10,
+      "title": "UDP",
+      "hours": 5
+    },
+    {
+      "unit": 11,
+      "title": "IP Multicast",
+      "hours": 2
+    },
+    {
+      "unit": 12,
+      "title": "Remote Method Invocation (RMI)",
+      "hours": 2
+    }
+  ],
+  "badges": [
+    {
+      "id": "socket-starter",
+      "title": "Socket Starter",
+      "icon": "plug",
+      "description": "Finish the Unit 6 notes on client sockets.",
+      "rule": {
+        "notes": [
+          6
+        ]
+      }
+    },
+    {
+      "id": "server-side",
+      "title": "Server Side",
+      "icon": "server",
+      "description": "Finish the Unit 7 notes and tick every Unit 7 topic.",
+      "rule": {
+        "notes": [
+          7
+        ],
+        "syllabusUnits": [
+          7
+        ]
+      }
+    },
+    {
+      "id": "secure-line",
+      "title": "Secure Line",
+      "icon": "lock",
+      "description": "Finish the Unit 8 notes on secure sockets.",
+      "rule": {
+        "notes": [
+          8
+        ]
+      }
+    },
+    {
+      "id": "packet-pusher",
+      "title": "Packet Pusher",
+      "icon": "send",
+      "description": "Finish the UDP and multicast notes (units 10 and 11).",
+      "rule": {
+        "notes": [
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "id": "rmi-master",
+      "title": "RMI Master",
+      "icon": "remote",
+      "description": "Finish Unit 12, tick all its topics and get 3 RMI quiz answers right.",
+      "rule": {
+        "notes": [
+          12
+        ],
+        "syllabusUnits": [
+          12
+        ],
+        "quizCorrect": {
+          "units": [
+            12
+          ],
+          "count": 3
+        }
+      }
+    },
+    {
+      "id": "halfway",
+      "title": "Halfway There",
+      "icon": "flag",
+      "description": "Tick half of the syllabus.",
+      "rule": {
+        "syllabusPercent": 50
+      }
+    },
+    {
+      "id": "syllabus-done",
+      "title": "Syllabus Cleared",
+      "icon": "check",
+      "description": "Tick every topic in the syllabus.",
+      "rule": {
+        "syllabusPercent": 100
+      }
+    },
+    {
+      "id": "bookworm",
+      "title": "Bookworm",
+      "icon": "book",
+      "description": "Finish the notes for every unit.",
+      "rule": {
+        "allNotes": true
+      }
+    },
+    {
+      "id": "past-paper-pro",
+      "title": "Past Paper Pro",
+      "icon": "paper",
+      "description": "Mark 30 old questions as practised.",
+      "rule": {
+        "practised": 30
+      }
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "units": [
+    {
+      "unit": 1,
+      "topics": [
+        { "id": "1.1", "title": "Network programming features and scope" },
+        { "id": "1.2", "title": "Network programming language, tools and platforms" },
+        { "id": "1.3", "title": "Client and server applications" },
+        { "id": "1.4", "title": "Client–server model and software design" }
+      ]
+    },
+    {
+      "unit": 2,
+      "topics": [
+        { "id": "2.1", "title": "The InetAddress class: creating new InetAddress objects, getters" },
+        { "id": "2.2", "title": "Methods, address types, testing reachability and object methods" },
+        { "id": "2.3", "title": "Inet4Address and Inet6Address" },
+        { "id": "2.4", "title": "The NetworkInterface class: factory and getter methods" },
+        { "id": "2.5", "title": "Useful programs: SpamCheck, processing web server logfiles" }
+      ]
+    },
+    {
+      "unit": 3,
+      "topics": [
+        { "id": "3.1", "title": "URIs: URLs and relative URLs" },
+        { "id": "3.2", "title": "The URL class: creating URLs, retrieving data, splitting a URL, equality, comparison and conversion" },
+        { "id": "3.3", "title": "The URI class: constructing, parts of a URI, resolving relative URIs, equality, string representation" },
+        { "id": "3.4", "title": "x-www-form-urlencoded: URLEncoder and URLDecoder" },
+        { "id": "3.5", "title": "Proxies: system properties, the Proxy class and the ProxySelector class" },
+        { "id": "3.6", "title": "Communicating with server-side programs through GET" },
+        { "id": "3.7", "title": "Password-protected sites: Authenticator, PasswordAuthentication, JPasswordField" }
+      ]
+    },
+    {
+      "unit": 4,
+      "topics": [
+        { "id": "4.1", "title": "The protocol: Keep-Alive" },
+        { "id": "4.2", "title": "HTTP methods" },
+        { "id": "4.3", "title": "The request body" },
+        { "id": "4.4", "title": "Cookies: CookieManager and CookieStore" }
+      ]
+    },
+    {
+      "unit": 5,
+      "topics": [
+        { "id": "5.1", "title": "Opening URLConnections" },
+        { "id": "5.2", "title": "Reading data from a server" },
+        { "id": "5.3", "title": "Reading headers: specific and arbitrary header fields" },
+        { "id": "5.4", "title": "Caches: web cache for Java" },
+        { "id": "5.5", "title": "Configuring the connection: url, connected, allowUserInteraction, doInput, doOutput, ifModifiedSince, useCaches, timeouts" },
+        { "id": "5.6", "title": "Configuring the client request HTTP header" },
+        { "id": "5.7", "title": "Security considerations for URLConnections" },
+        { "id": "5.8", "title": "Guessing MIME media types" },
+        { "id": "5.9", "title": "HttpURLConnection: request methods, disconnecting, server responses, proxies, streaming mode" }
+      ]
+    },
+    {
+      "unit": 6,
+      "topics": [
+        { "id": "6.1", "title": "Introduction to sockets" },
+        { "id": "6.2", "title": "Using sockets: telnet, reading from and writing to servers" },
+        { "id": "6.3", "title": "Constructing and connecting sockets: constructors, local interface, connecting later, socket addresses, proxies" },
+        { "id": "6.4", "title": "Getting information about a socket: closed or connected, toString()" },
+        { "id": "6.5", "title": "Socket options: TCP_NODELAY, SO_LINGER, SO_TIMEOUT, SO_RCVBUF, SO_SNDBUF, SO_KEEPALIVE, OOBINLINE, SO_REUSEADDR, IP_TOS" },
+        { "id": "6.6", "title": "Sockets in GUI applications: Whois and a network client library" }
+      ]
+    },
+    {
+      "unit": 7,
+      "topics": [
+        { "id": "7.1", "title": "Using ServerSockets: binary data, multithreaded servers, writing with sockets, closing server sockets" },
+        { "id": "7.2", "title": "Logging: what to log and how to log" },
+        { "id": "7.3", "title": "Constructing server sockets without binding" },
+        { "id": "7.4", "title": "Getting information about a server socket" },
+        { "id": "7.5", "title": "Socket options: SO_TIMEOUT, SO_REUSEADDR, SO_RCVBUF, class of service" },
+        { "id": "7.6", "title": "HTTP servers: single file server, redirector, full-fledged HTTP server" }
+      ]
+    },
+    {
+      "unit": 8,
+      "topics": [
+        { "id": "8.1", "title": "Secure communication" },
+        { "id": "8.2", "title": "Creating secure client sockets" },
+        { "id": "8.3", "title": "Event handlers" },
+        { "id": "8.4", "title": "Session management" },
+        { "id": "8.5", "title": "Client mode" },
+        { "id": "8.6", "title": "Creating a secure server socket" },
+        { "id": "8.7", "title": "Configuring SSLServerSockets: cipher suites, session management, client mode" }
+      ]
+    },
+    {
+      "unit": 9,
+      "topics": [
+        { "id": "9.1", "title": "An example client and server" },
+        { "id": "9.2", "title": "Buffers: creating, filling and draining, bulk methods, conversion, views, compacting, duplicating, slicing, mark/reset" },
+        { "id": "9.3", "title": "Channels: SocketChannel, ServerSocketChannel, Channels class, asynchronous channels, options" },
+        { "id": "9.4", "title": "Readiness selection: Selector and SelectionKey" }
+      ]
+    },
+    {
+      "unit": 10,
+      "topics": [
+        { "id": "10.1", "title": "The UDP protocol" },
+        { "id": "10.2", "title": "UDP clients" },
+        { "id": "10.3", "title": "UDP servers" },
+        { "id": "10.4", "title": "The DatagramPacket class: constructors, getters, setters" },
+        { "id": "10.5", "title": "The DatagramSocket class: constructors, sending and receiving, managing connections" },
+        { "id": "10.6", "title": "Socket options: SO_TIMEOUT, SO_RCVBUF, SO_SNDBUF, SO_REUSEADDR, SO_BROADCAST, IP_TOS" },
+        { "id": "10.7", "title": "UDP applications: simple UDP clients, UDPServer, a UDP echo client" },
+        { "id": "10.8", "title": "Using DatagramChannel" }
+      ]
+    },
+    {
+      "unit": 11,
+      "topics": [
+        { "id": "11.1", "title": "Multicasting: addresses and groups, clients and servers, routers and routing" },
+        { "id": "11.2", "title": "Multicast sockets: the constructor, communicating with a group" }
+      ]
+    },
+    {
+      "unit": 12,
+      "topics": [
+        { "id": "12.1", "title": "Defining and implementing an RMI service interface" },
+        { "id": "12.2", "title": "Creating an RMI server and client" },
+        { "id": "12.3", "title": "Running the RMI system" }
+      ]
+    }
+  ]
+}
