@@ -81,14 +81,16 @@ function Setup({ subject, pool, history, initialUnit, onStart }) {
       </fieldset>
 
       <div className="mt-7 grid gap-7 sm:grid-cols-2">
-        <fieldset>
-          <legend className="font-bold">Question type</legend>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {[['both', 'Both'], ['mcq', 'Multiple choice'], ['short', 'Short answer']].map(([v, l]) => (
-              <Chip key={v} on={type === v} onClick={() => setType(v)}>{l}</Chip>
-            ))}
-          </div>
-        </fieldset>
+        {pool.some((q) => q.type === 'short') && (
+          <fieldset>
+            <legend className="font-bold">Question type</legend>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {[['both', 'Both'], ['mcq', 'Multiple choice'], ['short', 'Short answer']].map(([v, l]) => (
+                <Chip key={v} on={type === v} onClick={() => setType(v)}>{l}</Chip>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <fieldset>
           <legend className="font-bold">Length</legend>
           <div className="mt-3 flex flex-wrap gap-1.5">

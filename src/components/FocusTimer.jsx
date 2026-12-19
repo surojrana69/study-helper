@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStored } from '../lib/store'
 import { useGame } from '../lib/game'
+import { getActiveExam } from '../lib/examSession'
 import { PauseIcon, PlayIcon, ResetIcon, TimerIcon } from './Icons'
 
 const LENGTH = { focus: 25 * 60_000, break: 5 * 60_000 }
@@ -42,9 +43,9 @@ export default function FocusTimer() {
     return () => clearInterval(id)
   }, [t.running])
 
-  // Session finished
+  // Session finished (never during an exam attempt: the timer is paused and hidden then)
   useEffect(() => {
-    if (!t.running || remaining > 0) return
+    if (!t.running || remaining > 0 || getActiveExam()) return
     if (t.sound) chime()
     if (t.mode === 'focus') {
       award({ key: `focus:${t.endAt}`, xp: FOCUS_XP, reason: 'Focus session done', counters: { pomodoros: 1, [`pomodoros:${new Date().toDateString()}`]: 1 } })
@@ -64,6 +65,13 @@ export default function FocusTimer() {
     }
     window.addEventListener('focus:start', go)
     return () => window.removeEventListener('focus:start', go)
+  }, [setT])
+
+  // Exam mode pauses a running session so it cannot finish (and award XP) during the exam.
+  useEffect(() => {
+    const pause = () => setT((cur) => (cur.running ? { ...cur, running: false, left: Math.max(0, cur.endAt - Date.now()) } : cur))
+    window.addEventListener('focus:pause', pause)
+    return () => window.removeEventListener('focus:pause', pause)
   }, [setT])
 
   useEffect(() => {

@@ -8,13 +8,17 @@ summary: How the web's main protocol works — requests and responses, Keep-Aliv
 
 ## What is this chapter about?
 
-HTTP is the language browsers and web servers speak. This short chapter explains what a request and a response look like, how one connection can be reused, what GET, POST and the other methods do, and how Java stores and sends cookies for you.
+HTTP is the language browsers and web servers speak. This short unit explains what a request and a response look like, how one connection can be reused (Keep-Alive), what GET, POST and the other methods do, and how Java stores and sends cookies for you.
 
 ## Core concepts
 
-### How an HTTP conversation looks
+### The HTTP protocol
 
-HTTP (HyperText Transfer Protocol) runs on top of TCP, normally on port **80** (or **443** for HTTPS). The client sends a **request**; the server sends a **response**. Both are plain text headers, a blank line, then an optional body.
+> **Definition:** **HTTP** (HyperText Transfer Protocol) is a stateless, text-based, request–response application protocol that runs over TCP, normally on port **80** (HTTPS on **443**).
+
+- **Stateless** — the server does not remember earlier requests by itself.
+- A **request** = request line (method, path, version) + headers + blank line + optional body.
+- A **response** = status line (version, status code, message) + headers + blank line + optional body.
 
 ```
  REQUEST (client → server)            RESPONSE (server → client)
@@ -23,77 +27,92 @@ HTTP (HyperText Transfer Protocol) runs on top of TCP, normally on port **80** (
  Host: www.example.com                Content-Type: text/html
  User-Agent: Java/21                  Content-Length: 1256
  Accept: text/html                    Set-Cookie: id=42
-                                      
+
  (blank line, then body if any)       <html> ... the page ... </html>
 ```
 
-> **Think of it like this:** ordering at a counter. You say what you want (request line), add details like "no sugar" (headers), and maybe hand over a form (body). The counter replies with a status ("here you go" or "sold out"), some details, and your order.
+> **Think of it like this:** ordering at a counter. You say what you want (request line), add details like "no sugar" (headers), maybe hand over a form (body). The counter replies with a status ("here you go" / "sold out"), some details, and your order.
+
+> **Example:** opening the TU results page sends `GET /result HTTP/1.1` with `Host: tu.edu.np`. If the page exists the server replies `200 OK`; if not, `404 Not Found`.
 
 ### Keep-Alive (persistent connections)
 
-- Old HTTP/1.0 opened a **new TCP connection for every file** — the page, then each image, each CSS file. Setting up a TCP connection takes a "handshake" every time, which is slow.
-- **Keep-Alive** keeps one connection open and sends many requests through it. HTTP/1.1 does this by default.
+> **Definition:** **HTTP Keep-Alive** (a persistent connection) keeps one TCP connection open so several HTTP requests and responses can be sent over it, instead of opening a new connection for each.
 
-> **Think of it like this:** instead of hanging up and redialling for every question, you stay on the same phone call until you're done.
+- HTTP/1.0 opened a new TCP connection for **every file** (page, each image, each CSS file) — each needs a slow TCP handshake.
+- HTTP/1.1 keeps connections alive by default.
 
-Java controls Keep-Alive with **system properties**:
+> **Think of it like this:** staying on one phone call until all your questions are answered, instead of hanging up and redialling for each question.
+
+**System properties that control Keep-Alive in Java**
 
 | Property | Meaning | Default |
 |---|---|---|
 | `http.keepAlive` | use persistent connections at all? | `true` |
-| `http.maxConnections` | how many idle connections to keep per host | `5` |
-| `http.keepAlive.remainingData` | (newer JDKs) how much leftover data to read so the connection can be reused | — |
+| `http.maxConnections` | idle connections kept per host | `5` |
+| `http.keepAlive.remainingData` | (newer JDKs) leftover data read so a connection can be reused | — |
 
-Why control them? Turning Keep-Alive **off** helps when a server misbehaves with reused connections. Raising `maxConnections` helps a crawler that talks to one host many times.
+**Significance:** turning Keep-Alive **off** helps when a server misbehaves with reused connections; raising `maxConnections` speeds up a crawler or client that makes many requests to one host. Fewer handshakes = lower latency and less server load.
 
 ```java
-System.setProperty("http.keepAlive", "false");      // one connection per request
-System.setProperty("http.maxConnections", "10");    // or keep more idle ones ready
+System.setProperty("http.keepAlive", "false");
+System.setProperty("http.maxConnections", "10");
 ```
+
+> **Line by line:**
+> - `System.setProperty("http.keepAlive", "false")` — every request now gets its own TCP connection (closed after the response).
+> - `System.setProperty("http.maxConnections", "10")` — when Keep-Alive is on, keep up to 10 idle connections per host ready for reuse. Set these **before** the first connection is made.
 
 ### HTTP methods
 
+> **Definition:** an **HTTP method** (verb) tells the server what action the client wants on the resource named in the request line.
+
 | Method | What it does | Body? | Safe? | Idempotent? |
 |---|---|---|---|---|
-| **GET** | fetch a resource; data goes in the URL | no | yes | yes |
+| **GET** | fetch a resource; data in the URL | no | yes | yes |
 | **POST** | send data to be processed (forms, uploads) | yes | no | no |
 | **PUT** | upload / replace the resource at this URL | yes | no | yes |
 | **DELETE** | remove the resource | no | no | yes |
-| **HEAD** | like GET but only the headers come back | no | yes | yes |
+| **HEAD** | like GET, but only headers come back | no | yes | yes |
 | **OPTIONS** | ask which methods the server allows | no | yes | yes |
-| **TRACE** | echo the request back, for debugging | no | yes | yes |
+| **TRACE** | echo the request back (debugging) | no | yes | yes |
 
-- **Safe** = doesn't change anything on the server, like *reading* a notice board.
-- **Idempotent** = doing it twice has the same effect as once, like pressing a lift button twice. POST is not idempotent — submitting a payment form twice may pay twice.
+- **Safe** = does not change anything on the server (reading a notice board).
+- **Idempotent** = doing it twice has the same effect as once (pressing a lift button twice). POST is **not** idempotent — submitting a payment form twice may pay twice.
+
+> **Example:** viewing your exam form = **GET**; submitting the form = **POST**; checking if a PDF notice changed without downloading it = **HEAD** (read `Last-Modified`); an admin removing an old notice through an API = **DELETE**.
 
 ### The request body
 
-- GET puts data in the **URL**: `/search?q=java`. Everyone can see it, and it has a length limit.
-- POST puts data in the **body**, after the blank line. It can be large and isn't shown in the address bar.
-- The `Content-Type` header says what the body is: `application/x-www-form-urlencoded` (form data), `application/json`, `multipart/form-data` (file uploads).
-- The `Content-Length` header says how many bytes the body has.
+- GET puts data in the **URL** (`/search?q=java`): visible, cached, length-limited.
+- POST puts data in the **body** after the blank line: can be large, not shown in the address bar.
+- `Content-Type` says what the body is: `application/x-www-form-urlencoded`, `application/json`, `multipart/form-data`.
+- `Content-Length` says how many bytes the body has.
 
 ### Cookies
 
-HTTP itself has **no memory** — each request is a stranger. A **cookie** is a small name=value note the server asks the browser to keep and send back next time.
+> **Definition:** a **cookie** is a small name=value piece of data that a server sends with `Set-Cookie` and the client stores and returns with `Cookie` on later requests, giving stateless HTTP a memory.
 
-> **Think of it like this:** a cloakroom token. The server hands you token #42 (`Set-Cookie: id=42`). Next time you show it (`Cookie: id=42`), and it knows who you are.
+> **Think of it like this:** a cloakroom token. The server hands you token #42 (`Set-Cookie: id=42`); next time you show it (`Cookie: id=42`) and it knows who you are.
 
-Cookies are used for logins, shopping carts and preferences. Each cookie has a **domain** and **path** (where it is sent), an expiry (`Max-Age`), and flags like `Secure` (HTTPS only) and `HttpOnly` (hidden from JavaScript).
+- Uses: login sessions, shopping carts, language preference.
+- Attributes: **domain** and **path** (where it is sent), **Max-Age/Expires**, **Secure** (HTTPS only), **HttpOnly** (hidden from JavaScript).
 
-**Cookies in Java** — by default Java ignores cookies. You switch them on:
+**Cookies in Java** — off by default; switch them on with these classes:
 
 | Class | Job |
 |---|---|
-| `CookieHandler` | the abstract "cookie department"; `setDefault()` installs one |
-| `CookieManager` | Java's ready-made cookie handler |
+| `CookieHandler` | abstract cookie handler; `CookieHandler.setDefault()` installs one |
+| `CookieManager` | Java's ready-made `CookieHandler` (has a policy and a store) |
 | `CookiePolicy` | the rule for which cookies to accept |
-| `CookieStore` | the jar that holds the cookies |
-| `HttpCookie` | one cookie: `getName()`, `getValue()`, `getDomain()`, `getPath()`, `getMaxAge()` |
+| `CookieStore` | the jar that holds accepted cookies |
+| `HttpCookie` | one cookie: `getName()`, `getValue()`, `getDomain()`, `getPath()`, `getMaxAge()`, `getSecure()` |
 
-Built-in policies: `CookiePolicy.ACCEPT_ALL`, `ACCEPT_NONE`, `ACCEPT_ORIGINAL_SERVER` (default — only cookies from the site you actually visited). You can also write your own by implementing `shouldAccept(URI, HttpCookie)`.
+> **Definition:** **`CookieManager`** is the concrete `CookieHandler` that accepts cookies according to a `CookiePolicy` and keeps them in a `CookieStore`; **`HttpCookie`** represents a single cookie with its name, value and attributes.
 
-`CookieStore` methods: `add(uri, cookie)`, `get(uri)`, `getCookies()`, `getURIs()`, `remove(uri, cookie)`, `removeAll()`.
+- Built-in policies: `CookiePolicy.ACCEPT_ALL`, `ACCEPT_NONE`, `ACCEPT_ORIGINAL_SERVER` (default — only cookies from the site you visited).
+- Custom policy: implement `shouldAccept(URI uri, HttpCookie cookie)`.
+- `CookieStore` methods: `add`, `get(uri)`, `getCookies()`, `getURIs()`, `remove`, `removeAll()`.
 
 ## Java code examples
 
@@ -109,17 +128,12 @@ import java.net.URL;
 
 public class CookieReader {
     public static void main(String[] args) throws Exception {
-        // 1. Create Java's cookie manager and accept every cookie
         CookieManager manager = new CookieManager();
         manager.setCookiePolicy(CookiePolicy.ACCEPT_ALL);
-
-        // 2. Install it — from now on every URLConnection stores cookies here
         CookieHandler.setDefault(manager);
 
-        // 3. Visit a site that sets cookies
         new URL("https://www.google.com/").openConnection().getContent();
 
-        // 4. Look inside the cookie jar
         CookieStore jar = manager.getCookieStore();
         for (HttpCookie c : jar.getCookies()) {
             System.out.println(c.getName() + " = " + c.getValue()
@@ -128,6 +142,14 @@ public class CookieReader {
     }
 }
 ```
+
+> **Line by line:**
+> - `new CookieManager()` — creates Java's built-in cookie handler with an empty in-memory jar.
+> - `setCookiePolicy(CookiePolicy.ACCEPT_ALL)` — keep every cookie (the default would keep only the original server's).
+> - `CookieHandler.setDefault(manager)` — installs it; from now on every `URLConnection` stores `Set-Cookie` headers here and sends matching `Cookie` headers automatically.
+> - `openConnection().getContent()` — visits the site so it can set cookies.
+> - `manager.getCookieStore().getCookies()` — every cookie in the jar.
+> - `c.getName()`, `getValue()`, `getDomain()`, `getMaxAge()` — the cookie's name, value, which site it belongs to and lifetime in seconds (-1 = until the program ends).
 
 ### Example 2 — a cookie policy that blocks .gov cookies
 
@@ -144,25 +166,30 @@ public class NoGovernmentCookies implements CookiePolicy {
 
     @Override
     public boolean shouldAccept(URI uri, HttpCookie cookie) {
-        // Java asks us about every cookie: return true to keep it, false to drop it
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
         String domain = cookie.getDomain() == null ? "" : cookie.getDomain().toLowerCase();
-
-        // Refuse if the site or the cookie's domain ends in .gov
         if (host.endsWith(".gov") || domain.endsWith(".gov")) {
             return false;
         }
-        return true;   // everything else is fine
+        return true;
     }
 
     public static void main(String[] args) {
         CookieManager manager = new CookieManager();
-        manager.setCookiePolicy(new NoGovernmentCookies());   // use our rule
-        CookieHandler.setDefault(manager);                    // install it
+        manager.setCookiePolicy(new NoGovernmentCookies());
+        CookieHandler.setDefault(manager);
         System.out.println("Cookie policy installed: .gov cookies will be refused.");
     }
 }
 ```
+
+> **Line by line:**
+> - `implements CookiePolicy` — our class is a cookie rule; the interface has one method, `shouldAccept`.
+> - `shouldAccept(URI uri, HttpCookie cookie)` — Java calls this for **every** cookie a server sends; `uri` is the site, `cookie` is the cookie.
+> - `uri.getHost()` / `cookie.getDomain()` — can be `null`, so we replace null with `""` and lower-case both to compare safely.
+> - `endsWith(".gov")` — true for `www.usa.gov` or a cookie for `.nasa.gov`.
+> - `return false` — reject the cookie; `return true` — accept everything else.
+> - `manager.setCookiePolicy(new NoGovernmentCookies())` and `CookieHandler.setDefault(manager)` — plug our rule into the manager and install it for the whole program.
 
 ### Example 3 — see the raw HTTP conversation with a socket
 
@@ -178,15 +205,13 @@ import java.net.Socket;
 public class RawHttp {
     public static void main(String[] args) throws Exception {
         try (Socket s = new Socket("example.com", 80)) {
-            // Write the request by hand. Lines end with \r\n; a blank line ends the headers.
             Writer out = new OutputStreamWriter(s.getOutputStream(), "US-ASCII");
             out.write("HEAD / HTTP/1.1\r\n");
             out.write("Host: example.com\r\n");
-            out.write("Connection: close\r\n");   // ask the server to close after replying
+            out.write("Connection: close\r\n");
             out.write("\r\n");
-            out.flush();                          // actually send it
+            out.flush();
 
-            // Print whatever the server replies (status line + headers)
             BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
             String line;
             while ((line = in.readLine()) != null) System.out.println(line);
@@ -194,6 +219,15 @@ public class RawHttp {
     }
 }
 ```
+
+> **Line by line:**
+> - `new Socket("example.com", 80)` — a plain TCP connection to the web server's HTTP port.
+> - `new OutputStreamWriter(..., "US-ASCII")` — HTTP headers are ASCII text.
+> - `"HEAD / HTTP/1.1\r\n"` — the request line: method, path, version. HTTP lines end with `\r\n`.
+> - `"Host: example.com\r\n"` — the only header HTTP/1.1 requires.
+> - `"Connection: close\r\n"` — turns Keep-Alive off for this request so the server closes the socket after replying (our read loop then ends).
+> - `out.write("\r\n")` — the blank line that ends the headers; `flush()` actually sends the bytes.
+> - The read loop prints the status line (`HTTP/1.1 200 OK`) and response headers.
 
 ## Exam corner
 
@@ -206,12 +240,14 @@ public class RawHttp {
 - **2018 batch, Q18a** — Short note on HTTP. *(2.5)*
 - **2017 batch, Q4** — Explain HTTP methods with examples. *(5)*
 
-Cookies and HTTP methods have each been asked in three papers.
+### Exam takeaways
 
-### Quick revision cheat sheet
+> **Exam takeaways:**
+> - **HTTP** = stateless request–response protocol over TCP, port **80** (HTTPS **443**).
+> - Request = method + path + version, headers, blank line, body. Response = status code, headers, blank line, body.
+> - **Keep-Alive** reuses one TCP connection; Java properties **`http.keepAlive`** and **`http.maxConnections`**.
+> - Methods: **GET** read, **POST** submit, **PUT** replace, **DELETE** remove, **HEAD** headers only, **OPTIONS**, **TRACE**. GET/HEAD are safe; POST is not idempotent.
+> - **Cookie** = name=value sent with `Set-Cookie`, returned with `Cookie`.
+> - Java cookies: `CookieHandler.setDefault(new CookieManager())`; custom rule = `CookiePolicy.shouldAccept(URI, HttpCookie)`; read with `getCookieStore().getCookies()`.
 
-1. HTTP = request (method, path, headers, body) and response (status, headers, body) over TCP port 80/443.
-2. **Keep-Alive** reuses one TCP connection; control with `http.keepAlive` and `http.maxConnections`.
-3. **GET** reads (data in URL), **POST** sends a body, **PUT** replaces, **DELETE** removes, **HEAD** gets headers only. Know which are safe and idempotent.
-4. Cookies give HTTP a memory. Turn them on with `CookieHandler.setDefault(new CookieManager())`.
-5. Custom rules: implement `CookiePolicy.shouldAccept(URI, HttpCookie)`; read cookies with `getCookieStore().getCookies()`.
+**Key terms:** stateless · request line · status line · header · Keep-Alive · safe · idempotent · Content-Type · cookie · CookieManager · CookiePolicy · CookieStore · HttpCookie

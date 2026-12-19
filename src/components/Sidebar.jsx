@@ -1,5 +1,5 @@
 import { useGame } from '../lib/game'
-import { BookIcon, CloseIcon, FlameIcon, GamepadIcon, HomeIcon, ListIcon, PaperIcon, PenIcon, TargetIcon } from './Icons'
+import { BookIcon, CloseIcon, ExamIcon, FlameIcon, GamepadIcon, HomeIcon, ListIcon, PaperIcon, PenIcon, TargetIcon } from './Icons'
 
 export const NAV = [
   { page: 'home', label: 'Home', icon: HomeIcon },
@@ -8,6 +8,7 @@ export const NAV = [
   { page: 'questions', label: 'Old questions', icon: PaperIcon },
   { page: 'models', label: 'Model questions', icon: PenIcon },
   { page: 'quiz', label: 'Quiz', icon: TargetIcon },
+  { page: 'exam', label: 'Exam mode', icon: ExamIcon },
   { page: 'arcade', label: 'Study Arcade', icon: GamepadIcon },
 ]
 
@@ -57,6 +58,7 @@ export default function Sidebar({ subject, subjects, onSubject, page, progress, 
                     <Icon width={18} height={18} className={active ? 'text-pen' : 'text-faint group-hover:text-muted'} />
                     <span className="flex-1">{label}</span>
                     {!!counts[p] && <span className="text-xs tabular-nums text-faint">{counts[p]}</span>}
+                    {p === 'exam' && <span className="rounded-full border border-pen/40 px-1.5 text-[11px] font-bold text-pen">TU</span>}
                     {p === 'arcade' && <span className="rounded-full bg-gold px-1.5 text-[11px] font-bold text-[#1b2330]">3</span>}
                   </a>
                 </li>

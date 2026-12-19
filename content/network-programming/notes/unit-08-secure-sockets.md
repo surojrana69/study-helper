@@ -8,29 +8,33 @@ summary: Encrypting connections with JSSE — secure client sockets, handshake e
 
 ## What is this chapter about?
 
-Ordinary sockets send data as plain text — anyone on the same Wi-Fi could read your password. This chapter uses **SSL/TLS** to lock the connection. Java's tool for this is **JSSE**. You'll write a secure client, learn what happens during the handshake, and set up a secure server.
+Ordinary sockets send data as plain text — anyone on the same Wi-Fi could read your password. This unit uses **SSL/TLS** to lock the connection with Java's **JSSE**. You'll write a secure client, learn what happens in the handshake, and set up a secure server. This topic was asked in **all five** past papers.
 
 ## Core concepts
 
-### Secure communication — the three promises
+### Secure communication — SSL/TLS
 
-SSL/TLS (Secure Sockets Layer / Transport Layer Security; TLS is the modern name) gives a connection three things:
+> **Definition:** **secure communication** means exchanging data so that outsiders cannot read it, cannot change it unnoticed, and cannot pretend to be the other side. On the internet this is done with **SSL/TLS** (Secure Sockets Layer / Transport Layer Security; TLS is the modern version), a protocol that runs between TCP and the application.
 
 | Promise | Meaning | Everyday comparison |
 |---|---|---|
-| **Confidentiality** | data is encrypted, so others can't read it | a sealed envelope instead of a postcard |
-| **Authentication** | you can check the server really is who it claims, using its **certificate** | checking an ID card at the door |
-| **Integrity** | any tampering on the way is detected | a tamper-proof seal on a medicine bottle |
+| **Confidentiality** | data is encrypted, so others can't read it | a sealed envelope, not a postcard |
+| **Authentication** | the server proves who it is with a **certificate** | checking an ID card at the door |
+| **Integrity** | tampering on the way is detected | a tamper-proof seal on a medicine bottle |
 
-**Key words in plain language:**
+**Key words**
 
 - **Encryption** — scrambling data so only someone with the right key can unscramble it.
-- **Symmetric key** — the same key locks and unlocks. Fast. Like a house key you copy for a friend.
-- **Public/private key (asymmetric)** — anyone can lock with the public key; only the private key unlocks. Like a post box: anyone can drop letters in, only the owner has the key to open it.
-- **Certificate** — a digital ID card for a server, signed by a trusted **Certificate Authority (CA)**.
-- **Cipher suite** — the named "recipe" both sides agree on: how to swap keys, how to encrypt, how to check integrity. Example: `TLS_AES_128_GCM_SHA256`.
+- **Symmetric key** — the same key locks and unlocks; fast (a house key you copy for a friend).
+- **Asymmetric (public/private) key** — anyone can lock with the public key, only the private key unlocks (a post box: anyone drops letters in, only the owner opens it).
+- **Certificate** — a server's digital ID card, signed by a trusted **Certificate Authority (CA)**.
+- **Cipher suite** — the named recipe both sides agree on for key exchange, encryption and integrity, e.g. `TLS_AES_128_GCM_SHA256`.
+
+> **Example:** logging in to eSewa or Khalti uses HTTPS (HTTP over TLS, port 443). Someone on the same café Wi-Fi sees only scrambled bytes, and the padlock shows the certificate really belongs to the payment company.
 
 ### The SSL/TLS handshake
+
+> **Definition:** the **TLS handshake** is the opening exchange in which client and server agree on a protocol version and cipher suite, the server presents its certificate, and both create a shared secret key for the session.
 
 ```
  CLIENT                                           SERVER
@@ -41,11 +45,11 @@ SSL/TLS (Secure Sockets Layer / Transport Layer Security; TLS is the modern name
    │◄═══════ 5. encrypted data from now on ═══════════►│
 ```
 
-The slow public-key maths is only used to agree on a secret key; after that, fast symmetric encryption protects the data.
+Slow public-key maths is used only to agree on a secret key; after that, fast symmetric encryption protects the data.
 
 ### JSSE — Java Secure Socket Extension
 
-JSSE is Java's API for SSL/TLS, in the package **`javax.net.ssl`**. Main classes:
+> **Definition:** **JSSE** (Java Secure Socket Extension) is Java's standard API for SSL/TLS, in the package **`javax.net.ssl`**; it provides secure client and server sockets with encryption, server (and optional client) authentication, and message integrity.
 
 | Class | Job |
 |---|---|
@@ -53,23 +57,25 @@ JSSE is Java's API for SSL/TLS, in the package **`javax.net.ssl`**. Main classes
 | `SSLSocket` | a secure socket — used like a normal `Socket` |
 | `SSLServerSocketFactory` | makes secure **server** sockets |
 | `SSLServerSocket` | a secure server socket |
-| `SSLContext` | the set-up box: holds keys and trusted certificates, then gives you factories |
-| `SSLSession` | the agreed security settings, which can be reused |
-| `HandshakeCompletedListener` | gets told when a handshake finishes |
-| `KeyManagerFactory` / `TrustManagerFactory` | load your own keys / the certificates you trust |
+| `SSLContext` | holds keys and trusted certificates, gives you factories |
+| `SSLSession` | the agreed security settings; can be reused |
+| `HandshakeCompletedListener` | told when a handshake finishes |
+| `KeyManagerFactory` / `TrustManagerFactory` | load your keys / the certificates you trust |
+
+> **Definition:** a **secure socket** (`SSLSocket`) is a socket whose data is automatically encrypted and integrity-checked with TLS; the program reads and writes it like an ordinary socket.
 
 ### Creating secure client sockets
 
 1. `SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();`
 2. `SSLSocket socket = (SSLSocket) factory.createSocket("host", 443);`
 3. (Optional) `socket.startHandshake();` — otherwise it happens on the first read/write.
-4. Use `getInputStream()` / `getOutputStream()` exactly like a normal socket.
+4. Use `getInputStream()` / `getOutputStream()` like a normal socket.
 
-**Choosing cipher suites:** `getSupportedCipherSuites()` lists everything Java *can* use; `getEnabledCipherSuites()` lists what's switched on; `setEnabledCipherSuites(String[])` limits it.
+**Choosing cipher suites:** `getSupportedCipherSuites()` (everything Java can use), `getEnabledCipherSuites()` (what's switched on), `setEnabledCipherSuites(String[])` (limit it).
 
 ### Event handlers
 
-The handshake runs in the background. To be told when it's done, add a **`HandshakeCompletedListener`**:
+Add a **`HandshakeCompletedListener`** to be told when the background handshake is done:
 
 ```java
 socket.addHandshakeCompletedListener(event -> {
@@ -78,51 +84,44 @@ socket.addHandshakeCompletedListener(event -> {
 });
 ```
 
-The `HandshakeCompletedEvent` has `getCipherSuite()`, `getSession()`, `getPeerCertificates()` and `getSocket()`.
+> **Line by line:**
+> - `addHandshakeCompletedListener(event -> {...})` — registers a callback (here a lambda) that JSSE calls once the handshake succeeds.
+> - `event.getCipherSuite()` — the cipher suite both sides agreed on.
+> - `event.getSession()` — the new `SSLSession` (protocol, peer host, times). The event also has `getPeerCertificates()` and `getSocket()`.
 
 ### Session management
 
-A full handshake is slow. An **`SSLSession`** remembers the agreed keys and cipher, so the next connection to the same server can skip most of the work.
+> **Definition:** an **`SSLSession`** stores the security parameters agreed in a handshake (keys, cipher suite, protocol) so later connections to the same server can resume without a full handshake.
 
-> **Think of it like this:** a gym membership card. The first visit needs ID checks and forms (full handshake). After that you just show the card (session resumption).
+> **Think of it like this:** a gym membership card. The first visit needs ID checks and forms (full handshake); afterwards you just show the card (session resumption).
 
-- `socket.getSession()` — the current session.
-- Session methods: `getCipherSuite()`, `getProtocol()`, `getPeerHost()`, `getCreationTime()`, `getLastAccessedTime()`, `invalidate()` (force a fresh handshake next time).
-- `setEnableSessionCreation(false)` — only reuse existing sessions; don't create new ones.
+- `socket.getSession()`; session methods `getCipherSuite()`, `getProtocol()`, `getPeerHost()`, `getCreationTime()`, `getLastAccessedTime()`, `invalidate()`.
+- `setEnableSessionCreation(false)` — only reuse existing sessions.
 
-### Client mode
+### Client mode and client authentication
 
-Normally the side that *connects* acts as the TLS client and the side that *accepts* acts as the TLS server. `setUseClientMode(boolean)` can flip this.
-
-- `setNeedClientAuth(true)` — on a server: the client **must** show a certificate, or the connection fails. Used for high-security systems (banks talking to banks).
-- `setWantClientAuth(true)` — the server **asks** for one but carries on without it.
+- Normally the side that connects is the TLS client; `setUseClientMode(boolean)` can flip this.
+- `setNeedClientAuth(true)` — the client **must** present a certificate (bank-to-bank systems).
+- `setWantClientAuth(true)` — the server **asks** for one but continues without it.
 
 ### Creating a secure server socket
 
-A secure server needs a **certificate and private key**, stored in a **keystore** file.
+A secure server needs a **certificate and private key** in a **keystore** file.
 
-1. Create a keystore (once, with the JDK's `keytool`):
-   `keytool -genkeypair -alias server -keyalg RSA -keystore server.jks -storepass changeit`
+1. Create a keystore once with `keytool -genkeypair -alias server -keyalg RSA -keystore server.jks -storepass changeit`.
 2. Load it into a `KeyStore`.
 3. Make a `KeyManagerFactory` from it.
-4. Make an `SSLContext` ("TLS") and `init()` it with the key managers.
-5. Get the `SSLServerSocketFactory` from the context and create the `SSLServerSocket`.
-6. `accept()` clients just like a normal `ServerSocket`.
+4. Make an `SSLContext.getInstance("TLS")` and `init()` it with the key managers.
+5. `context.getServerSocketFactory().createServerSocket(port)`.
+6. `accept()` clients like a normal `ServerSocket`.
 
-### Configuring SSLServerSockets
-
-| Setting | Methods |
-|---|---|
-| **Choosing cipher suites** | `getSupportedCipherSuites()`, `getEnabledCipherSuites()`, `setEnabledCipherSuites(String[])` |
-| **Session management** | `setEnableSessionCreation(boolean)`, `getEnableSessionCreation()` |
-| **Client mode** | `setUseClientMode(boolean)`, `setNeedClientAuth(boolean)`, `setWantClientAuth(boolean)` |
-| Protocols | `setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"})` |
+**Configuring `SSLServerSocket`:** cipher suites (`setEnabledCipherSuites`), sessions (`setEnableSessionCreation`), client mode (`setUseClientMode`, `setNeedClientAuth`, `setWantClientAuth`), protocols (`setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"})`).
 
 ## Java code examples
 
 ### Example 1 — secure client socket (HTTPS by hand)
 
-Asked in 2024 and the 2019 batch.
+Asked in 2024 (with tufohss.edu.np) and the 2019 batch.
 
 ```java
 import java.io.BufferedReader;
@@ -134,33 +133,35 @@ import javax.net.ssl.SSLSocketFactory;
 
 public class SecureClient {
     public static void main(String[] args) throws Exception {
-        String host = "www.tu.edu.np";   // any HTTPS site works
-
-        // 1. Get Java's default factory for secure sockets
+        String host = "www.tu.edu.np";
         SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
-
-        // 2. Create an encrypted socket to port 443 (HTTPS)
         try (SSLSocket socket = (SSLSocket) factory.createSocket(host, 443)) {
-
-            // 3. Tell us when the handshake is finished, and which cipher was chosen
             socket.addHandshakeCompletedListener(e ->
                     System.out.println("Handshake done using " + e.getCipherSuite()));
             socket.startHandshake();
 
-            // 4. From here it is used exactly like a normal socket
             Writer out = new OutputStreamWriter(socket.getOutputStream(), "US-ASCII");
             out.write("GET / HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n");
             out.flush();
 
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            System.out.println(in.readLine());   // e.g. "HTTP/1.1 200 OK"
-
-            // 5. Look at the session that was agreed
+            System.out.println(in.readLine());
             System.out.println("Protocol: " + socket.getSession().getProtocol());
         }
     }
 }
 ```
+
+> **Line by line:**
+> - `import javax.net.ssl.*` classes — JSSE lives in `javax.net.ssl`, not `java.net`.
+> - `String host = "www.tu.edu.np"` — change this to `tufohss.edu.np` (or any HTTPS site) for the 2024 question.
+> - `SSLSocketFactory.getDefault()` — Java's default secure socket factory, already loaded with the trusted CA certificates; the cast is needed because it returns `SocketFactory`.
+> - `factory.createSocket(host, 443)` — opens a TCP connection to the HTTPS port and wraps it in TLS; cast to `SSLSocket`.
+> - `addHandshakeCompletedListener(...)` — prints the chosen cipher suite when the handshake finishes.
+> - `socket.startHandshake()` — performs the handshake now (certificate check + key exchange); throws `SSLHandshakeException` if the certificate is not trusted.
+> - `out.write("GET / HTTP/1.1 ...")` + `flush()` — an ordinary HTTP request; JSSE encrypts it automatically.
+> - `in.readLine()` — the decrypted status line, e.g. `HTTP/1.1 200 OK`.
+> - `socket.getSession().getProtocol()` — which TLS version was agreed (e.g. `TLSv1.3`).
 
 ### Example 2 — list the cipher suites Java supports
 
@@ -170,15 +171,19 @@ import javax.net.ssl.SSLSocketFactory;
 public class ListCiphers {
     public static void main(String[] args) {
         SSLSocketFactory f = (SSLSocketFactory) SSLSocketFactory.getDefault();
-
         System.out.println("Enabled by default:");
-        for (String suite : f.getDefaultCipherSuites()) {   // the ones switched on
+        for (String suite : f.getDefaultCipherSuites()) {
             System.out.println("  " + suite);
         }
         System.out.println("Supported in total: " + f.getSupportedCipherSuites().length);
     }
 }
 ```
+
+> **Line by line:**
+> - `SSLSocketFactory.getDefault()` — the same default factory as above.
+> - `getDefaultCipherSuites()` — the suites switched on for new sockets.
+> - `getSupportedCipherSuites().length` — how many suites Java *could* use (a larger list, including weaker ones).
 
 ### Example 3 — secure echo server
 
@@ -197,30 +202,23 @@ import javax.net.ssl.SSLServerSocketFactory;
 public class SecureEchoServer {
     public static void main(String[] args) throws Exception {
         char[] password = "changeit".toCharArray();
-
-        // 1. Load the keystore that holds our certificate and private key
         KeyStore ks = KeyStore.getInstance("JKS");
         try (FileInputStream in = new FileInputStream("server.jks")) {
             ks.load(in, password);
         }
 
-        // 2. Key managers hand our certificate to clients during the handshake
         KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         kmf.init(ks, password);
-
-        // 3. Build a TLS context with those keys
         SSLContext context = SSLContext.getInstance("TLS");
-        context.init(kmf.getKeyManagers(), null, null);   // null = default trust and randomness
+        context.init(kmf.getKeyManagers(), null, null);
 
-        // 4. Create the secure server socket
         SSLServerSocketFactory factory = context.getServerSocketFactory();
         try (SSLServerSocket server = (SSLServerSocket) factory.createServerSocket(8443)) {
-            server.setEnabledProtocols(new String[] {"TLSv1.3", "TLSv1.2"});   // modern TLS only
-            server.setWantClientAuth(false);                                   // no client certificate needed
+            server.setEnabledProtocols(new String[] {"TLSv1.3", "TLSv1.2"});
+            server.setWantClientAuth(false);
             System.out.println("Secure echo server on 8443");
-
             while (true) {
-                try (Socket client = server.accept();   // handshake happens on first read
+                try (Socket client = server.accept();
                      BufferedReader r = new BufferedReader(new InputStreamReader(client.getInputStream()));
                      PrintWriter w = new PrintWriter(client.getOutputStream(), true)) {
                     String line;
@@ -232,6 +230,17 @@ public class SecureEchoServer {
 }
 ```
 
+> **Line by line:**
+> - `KeyStore.getInstance("JKS")` + `ks.load(in, password)` — load the keystore file made with `keytool`; it holds the server's certificate and private key.
+> - `KeyManagerFactory.getInstance(...)` + `kmf.init(ks, password)` — key managers present our certificate to clients during the handshake.
+> - `SSLContext.getInstance("TLS")` — a TLS "settings box".
+> - `context.init(kmf.getKeyManagers(), null, null)` — our keys; `null` = default trusted CAs and default random numbers.
+> - `context.getServerSocketFactory().createServerSocket(8443)` — a secure server socket on 8443 (the usual alternative HTTPS port).
+> - `setEnabledProtocols(new String[] {"TLSv1.3", "TLSv1.2"})` — allow only modern TLS versions.
+> - `setWantClientAuth(false)` — clients don't need certificates.
+> - `server.accept()` — same as a normal server; the handshake happens on the first read.
+> - The inner loop echoes each decrypted line back, encrypted again by JSSE.
+
 ## Exam corner
 
 ### Most-asked questions from this unit
@@ -242,12 +251,14 @@ public class SecureEchoServer {
 - **2018 batch, Q18c** — Short note on secure socket. *(2.5)*
 - **2017 batch, Q8a** — Short note on secure communication. *(2.5)*
 
-This topic is in **every one of the five papers**. Learn Example 1 and the three promises of TLS — that covers most of the marks.
+### Exam takeaways
 
-### Quick revision cheat sheet
+> **Exam takeaways:**
+> - **TLS/SSL** gives **confidentiality, authentication, integrity**; HTTPS = HTTP over TLS on port **443**.
+> - **JSSE** = Java's TLS API in **`javax.net.ssl`**: `SSLSocketFactory`, `SSLSocket`, `SSLServerSocketFactory`, `SSLServerSocket`, `SSLContext`, `SSLSession`.
+> - Client: `SSLSocketFactory.getDefault()` → `createSocket(host, 443)` → `startHandshake()` → use like a normal socket.
+> - Handshake: hello → certificate → key exchange → encrypted data. Notification: `HandshakeCompletedListener`.
+> - `SSLSession` lets later connections skip the full handshake.
+> - Server: keystore → `KeyManagerFactory` → `SSLContext("TLS")` → `getServerSocketFactory()` → `SSLServerSocket`; `setNeedClientAuth` (must) vs `setWantClientAuth` (asks).
 
-1. TLS gives **confidentiality, authentication, integrity**. JSSE = Java's TLS API in `javax.net.ssl`.
-2. Client: `SSLSocketFactory.getDefault()` → `createSocket(host, 443)` → `startHandshake()` → use like a normal socket.
-3. Handshake: hello, certificate, key exchange, then encrypted data. Listen with `HandshakeCompletedListener`.
-4. `SSLSession` lets later connections skip the full handshake. `setEnableSessionCreation`, `invalidate()`.
-5. Server: keystore → `KeyManagerFactory` → `SSLContext("TLS")` → `getServerSocketFactory()` → `SSLServerSocket`. Configure cipher suites, sessions, and client auth (`setNeedClientAuth` / `setWantClientAuth`).
+**Key terms:** SSL · TLS · JSSE · certificate · CA · cipher suite · handshake · symmetric key · public key · SSLSocketFactory · SSLSession · keystore · keytool · client authentication

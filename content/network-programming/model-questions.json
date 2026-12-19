@@ -12,8 +12,7 @@
           "marks": "2+3",
           "unit": 2,
           "text": "What is a factory method? Explain any three factory methods of the InetAddress class with an example.",
-          "hint": "InetAddress has no public constructor. Think getByName, getAllByName, getLocalHost, getByAddress.",
-          "answer": "A **factory method** is a static method that creates and returns an object instead of a public constructor. It can cache objects, return a subclass, and do work (like a DNS lookup) before the object exists.\n\n`InetAddress` has no public constructor; its factory methods are:\n\n- `getByName(host)` — one address for a host name\n- `getAllByName(host)` — all addresses of a host\n- `getLocalHost()` — this machine's address\n- `getByAddress(byte[])` — from raw bytes, no lookup\n\n```java\nInetAddress a = InetAddress.getByName(\"www.tu.edu.np\");\nInetAddress me = InetAddress.getLocalHost();\nfor (InetAddress x : InetAddress.getAllByName(\"google.com\"))\n    System.out.println(x);\nSystem.out.println(a.getHostAddress() + \" \" + me);\n```"
+          "hint": "InetAddress has no public constructor. Think getByName, getAllByName, getLocalHost, getByAddress."
         },
         {
           "id": "a2",
@@ -21,8 +20,7 @@
           "marks": "5",
           "unit": 5,
           "text": "Write a program to read the headers of a web page using header-specific methods of URLConnection.",
-          "hint": "openConnection(), then getContentType(), getContentLength(), getContentEncoding(), getDate(), getLastModified(), getExpiration().",
-          "answer": "```java\nimport java.net.*;\nimport java.util.Date;\n\npublic class HeaderViewer {\n    public static void main(String[] args) throws Exception {\n        URL u = new URL(\"https://www.example.com\");\n        URLConnection uc = u.openConnection();\n        System.out.println(\"Content-type: \" + uc.getContentType());\n        System.out.println(\"Content-length: \" + uc.getContentLength());\n        System.out.println(\"Content-encoding: \" + uc.getContentEncoding());\n        System.out.println(\"Date: \" + new Date(uc.getDate()));\n        System.out.println(\"Last modified: \" + new Date(uc.getLastModified()));\n        System.out.println(\"Expires: \" + new Date(uc.getExpiration()));\n    }\n}\n```\n\nThese six methods read specific fields. To read every header, loop `getHeaderFieldKey(i)` and `getHeaderField(i)` until the value is `null`."
+          "hint": "openConnection(), then getContentType(), getContentLength(), getContentEncoding(), getDate(), getLastModified(), getExpiration()."
         },
         {
           "id": "a3",
@@ -30,8 +28,7 @@
           "marks": "2+3",
           "unit": 8,
           "text": "What is JSSE? Write a program to create a secure client socket.",
-          "hint": "javax.net.ssl — SSLSocketFactory.getDefault(), createSocket(host, 443), startHandshake().",
-          "answer": "**JSSE (Java Secure Socket Extension)** is the Java API for SSL/TLS. It lives in `javax.net.ssl` and provides encryption, server authentication (and optional client authentication) and message integrity on top of ordinary sockets. Key classes: `SSLSocketFactory`, `SSLSocket`, `SSLServerSocketFactory`, `SSLServerSocket`, `SSLSession`.\n\n```java\nimport javax.net.ssl.*;\nimport java.io.*;\n\npublic class SecureClient {\n    public static void main(String[] args) throws IOException {\n        SSLSocketFactory f = (SSLSocketFactory) SSLSocketFactory.getDefault();\n        try (SSLSocket s = (SSLSocket) f.createSocket(\"www.google.com\", 443)) {\n            s.startHandshake();\n            Writer out = new OutputStreamWriter(s.getOutputStream(), \"UTF-8\");\n            out.write(\"GET / HTTP/1.1\\r\\nHost: www.google.com\\r\\nConnection: close\\r\\n\\r\\n\");\n            out.flush();\n            BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));\n            System.out.println(in.readLine());\n        }\n    }\n}\n```"
+          "hint": "javax.net.ssl — SSLSocketFactory.getDefault(), createSocket(host, 443), startHandshake()."
         },
         {
           "id": "a4",
@@ -39,8 +36,7 @@
           "marks": "2+3",
           "unit": 9,
           "text": "Differentiate blocking and non-blocking I/O. What are the central abstractions of Java NIO?",
-          "hint": "Buffers, channels, selectors. One thread per client vs one thread for many clients.",
-          "answer": "| Blocking I/O | Non-blocking I/O |\n|---|---|\n| `read()` waits until data arrives | `read()` returns immediately, possibly with 0 bytes |\n| one thread per connection | one thread can serve many connections |\n| stream-oriented (`InputStream`) | buffer-oriented (`ByteBuffer`) |\n| `java.io`, `Socket` | `java.nio`, `SocketChannel` + `Selector` |\n| simple code, poor scaling | more complex, scales to thousands of clients |\n\nCentral abstractions of NIO:\n\n1. **Buffers** — fixed-size containers of primitive data with `capacity`, `limit`, `position`, `mark`.\n2. **Channels** — connections to files or sockets that read into and write from buffers (`SocketChannel`, `ServerSocketChannel`, `DatagramChannel`).\n3. **Selectors** — let one thread watch many channels and react when one is ready (`OP_ACCEPT`, `OP_READ`, `OP_WRITE`) through `SelectionKey`s."
+          "hint": "Buffers, channels, selectors. One thread per client vs one thread for many clients."
         },
         {
           "id": "a5",
@@ -48,8 +44,7 @@
           "marks": "2+3",
           "unit": 11,
           "text": "What is a multicast group? Write a program to join a multicast group and receive a message.",
-          "hint": "Class D addresses 224.0.0.0 – 239.255.255.255. MulticastSocket, joinGroup, receive, leaveGroup.",
-          "answer": "A **multicast group** is a set of hosts that share one class D IP address (224.0.0.0 to 239.255.255.255). A packet sent to the group address is delivered to every member, so the sender transmits once instead of once per receiver.\n\n```java\nimport java.net.*;\n\npublic class MulticastReceiver {\n    public static void main(String[] args) throws Exception {\n        InetAddress group = InetAddress.getByName(\"230.0.0.1\");\n        try (MulticastSocket ms = new MulticastSocket(4446)) {\n            ms.joinGroup(group);\n            byte[] buf = new byte[1024];\n            DatagramPacket p = new DatagramPacket(buf, buf.length);\n            ms.receive(p);\n            System.out.println(new String(p.getData(), 0, p.getLength()));\n            ms.leaveGroup(group);\n        }\n    }\n}\n```\n\nThe sender uses an ordinary `DatagramSocket` (or `MulticastSocket` with `setTimeToLive`) and sends to `230.0.0.1:4446`."
+          "hint": "Class D addresses 224.0.0.0 – 239.255.255.255. MulticastSocket, joinGroup, receive, leaveGroup."
         },
         {
           "id": "a6",
@@ -57,8 +52,7 @@
           "marks": "10",
           "unit": 7,
           "text": "Write multithreaded TCP server and client programs where the client sends a number and the server replies whether it is prime or composite.",
-          "hint": "ServerSocket in a loop; each accept() handed to a new Thread. Client: Socket, PrintWriter with autoflush, BufferedReader.",
-          "answer": "```java\n// PrimeServer.java\nimport java.io.*;\nimport java.net.*;\n\npublic class PrimeServer {\n    public static void main(String[] args) throws IOException {\n        try (ServerSocket server = new ServerSocket(5000)) {\n            System.out.println(\"Listening on 5000\");\n            while (true) {\n                Socket client = server.accept();\n                new Thread(() -> handle(client)).start();\n            }\n        }\n    }\n\n    static void handle(Socket s) {\n        try (s;\n             BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));\n             PrintWriter out = new PrintWriter(s.getOutputStream(), true)) {\n            int n = Integer.parseInt(in.readLine().trim());\n            out.println(n + (isPrime(n) ? \" is prime\" : \" is composite\"));\n        } catch (Exception e) {\n            System.err.println(e);\n        }\n    }\n\n    static boolean isPrime(int n) {\n        if (n < 2) return false;\n        for (int i = 2; (long) i * i <= n; i++) if (n % i == 0) return false;\n        return true;\n    }\n}\n```\n\n```java\n// PrimeClient.java\nimport java.io.*;\nimport java.net.*;\nimport java.util.Scanner;\n\npublic class PrimeClient {\n    public static void main(String[] args) throws IOException {\n        try (Socket s = new Socket(\"localhost\", 5000);\n             PrintWriter out = new PrintWriter(s.getOutputStream(), true);\n             BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()))) {\n            System.out.print(\"Number: \");\n            out.println(new Scanner(System.in).nextInt());\n            System.out.println(in.readLine());\n        }\n    }\n}\n```\n\nNote that 0 and 1 are neither prime nor composite; mention it if the examiner gives you room. Each client gets its own thread, so a slow client does not block the others."
+          "hint": "ServerSocket in a loop; each accept() handed to a new Thread. Client: Socket, PrintWriter with autoflush, BufferedReader."
         },
         {
           "id": "a7",
@@ -66,8 +60,7 @@
           "marks": "4+6",
           "unit": 12,
           "text": "Explain the RMI architecture. Write an RMI program to calculate the area of a triangle.",
-          "hint": "Stub, skeleton (remote reference layer), transport layer, RMI registry. Remote interface extends Remote; methods throw RemoteException.",
-          "answer": "**Architecture.**\n\n1. **Client / server application layer** — the client calls a method on what looks like a local object.\n2. **Stub** (client side proxy) — marshals the arguments and sends the call. The server-side **skeleton** (replaced by reflection since Java 5) unmarshals and invokes the real object.\n3. **Remote reference layer** — manages references to remote objects and invocation semantics.\n4. **Transport layer** — sets up TCP connections between JVMs.\n5. **RMI registry** — a naming service; the server `bind`s a name, the client `lookup`s it.\n\n```java\n// Triangle.java\nimport java.rmi.*;\npublic interface Triangle extends Remote {\n    double area(double base, double height) throws RemoteException;\n}\n```\n\n```java\n// TriangleServer.java\nimport java.rmi.registry.*;\nimport java.rmi.server.UnicastRemoteObject;\n\npublic class TriangleServer implements Triangle {\n    public double area(double b, double h) { return 0.5 * b * h; }\n\n    public static void main(String[] args) throws Exception {\n        Triangle stub = (Triangle) UnicastRemoteObject.exportObject(new TriangleServer(), 0);\n        Registry reg = LocateRegistry.createRegistry(1099);\n        reg.rebind(\"Triangle\", stub);\n        System.out.println(\"Triangle service ready\");\n    }\n}\n```\n\n```java\n// TriangleClient.java\nimport java.rmi.registry.*;\n\npublic class TriangleClient {\n    public static void main(String[] args) throws Exception {\n        Registry reg = LocateRegistry.getRegistry(\"localhost\", 1099);\n        Triangle t = (Triangle) reg.lookup(\"Triangle\");\n        System.out.println(\"Area = \" + t.area(10, 5));\n    }\n}\n```\n\nRun: compile all three, start `TriangleServer`, then run `TriangleClient`."
+          "hint": "Stub, skeleton (remote reference layer), transport layer, RMI registry. Remote interface extends Remote; methods throw RemoteException."
         }
       ]
     },
@@ -83,8 +76,7 @@
           "marks": "5",
           "unit": 3,
           "text": "Write a program to split a URL into its parts.",
-          "hint": "getProtocol, getHost, getPort, getPath, getQuery, getRef, getUserInfo, getAuthority.",
-          "answer": "```java\nimport java.net.*;\n\npublic class URLSplitter {\n    public static void main(String[] args) throws MalformedURLException {\n        URL u = new URL(\"https://user@www.tu.edu.np:8080/notices/list.php?page=2#top\");\n        System.out.println(\"Protocol:  \" + u.getProtocol());\n        System.out.println(\"User info: \" + u.getUserInfo());\n        System.out.println(\"Host:      \" + u.getHost());\n        System.out.println(\"Port:      \" + u.getPort());\n        System.out.println(\"Path:      \" + u.getPath());\n        System.out.println(\"Query:     \" + u.getQuery());\n        System.out.println(\"Fragment:  \" + u.getRef());\n        System.out.println(\"Authority: \" + u.getAuthority());\n    }\n}\n```\n\n`getPort()` returns -1 when no port is written in the URL; `getDefaultPort()` gives 80/443."
+          "hint": "getProtocol, getHost, getPort, getPath, getQuery, getRef, getUserInfo, getAuthority."
         },
         {
           "id": "b2",
@@ -92,8 +84,7 @@
           "marks": "2.5+2.5",
           "unit": 3,
           "text": "Explain URLEncoder and URLDecoder with an example.",
-          "hint": "x-www-form-urlencoded: spaces become +, unsafe characters become %XX. Always pass \"UTF-8\".",
-          "answer": "Form data and query strings must be **x-www-form-urlencoded**: letters, digits and `. - * _` stay as they are, a space becomes `+`, and every other character is turned into `%XX` bytes of its UTF-8 encoding.\n\n- `URLEncoder.encode(String s, String charset)` — encodes one name or value\n- `URLDecoder.decode(String s, String charset)` — reverses it\n\n```java\nimport java.net.*;\n\npublic class EncodeDemo {\n    public static void main(String[] args) throws Exception {\n        String raw = \"network programming & java=fun\";\n        String enc = URLEncoder.encode(raw, \"UTF-8\");\n        System.out.println(enc);   // network+programming+%26+java%3Dfun\n        System.out.println(URLDecoder.decode(enc, \"UTF-8\"));\n    }\n}\n```\n\nEncode each name and value separately — encoding the whole query would also encode the `&` and `=` separators."
+          "hint": "x-www-form-urlencoded: spaces become +, unsafe characters become %XX. Always pass \"UTF-8\"."
         },
         {
           "id": "b3",
@@ -101,8 +92,7 @@
           "marks": "2+3",
           "unit": 4,
           "text": "Explain CookieManager and CookieStore. Write a cookie policy that blocks all .gov cookies but accepts others.",
-          "hint": "CookieHandler.setDefault(new CookieManager()); implement CookiePolicy.shouldAccept(URI, HttpCookie).",
-          "answer": "**CookieManager** is Java's built-in cookie handler. Install it with `CookieHandler.setDefault(manager)` and every `URLConnection` will store and send cookies automatically. It uses a **CookiePolicy** (`ACCEPT_ALL`, `ACCEPT_NONE`, `ACCEPT_ORIGINAL_SERVER`, or your own) to decide which cookies to keep, and a **CookieStore** to hold them. `CookieStore` methods: `add`, `get(URI)`, `getCookies()`, `getURIs()`, `remove`, `removeAll`.\n\n```java\nimport java.net.*;\n\npublic class NoGovernmentCookies implements CookiePolicy {\n    @Override\n    public boolean shouldAccept(URI uri, HttpCookie cookie) {\n        return !(uri.getAuthority().toLowerCase().endsWith(\".gov\")\n              || cookie.getDomain().toLowerCase().endsWith(\".gov\"));\n    }\n\n    public static void main(String[] args) {\n        CookieManager m = new CookieManager();\n        m.setCookiePolicy(new NoGovernmentCookies());\n        CookieHandler.setDefault(m);\n    }\n}\n```"
+          "hint": "CookieHandler.setDefault(new CookieManager()); implement CookiePolicy.shouldAccept(URI, HttpCookie)."
         },
         {
           "id": "b4",
@@ -110,8 +100,7 @@
           "marks": "5",
           "unit": 4,
           "text": "Explain HTTP methods with examples.",
-          "hint": "GET, POST, PUT, DELETE, HEAD, OPTIONS, TRACE. Which are safe? Which are idempotent?",
-          "answer": "| Method | Purpose | Example |\n|---|---|---|\n| GET | retrieve a resource; parameters in the URL | `GET /notices?page=2` |\n| POST | send data in the body to create or process | submitting a login form |\n| PUT | upload / replace the resource at the URL | `PUT /files/notes.pdf` |\n| DELETE | remove the resource | `DELETE /files/notes.pdf` |\n| HEAD | like GET but headers only — check size or last-modified | link checkers |\n| OPTIONS | ask which methods the server allows | CORS pre-flight |\n| TRACE | echo the request back for debugging | rarely enabled |\n\nGET, HEAD, OPTIONS and TRACE are **safe** (no side effects). GET, HEAD, PUT and DELETE are **idempotent** — repeating them gives the same result. In Java: `HttpURLConnection.setRequestMethod(\"HEAD\")`."
+          "hint": "GET, POST, PUT, DELETE, HEAD, OPTIONS, TRACE. Which are safe? Which are idempotent?"
         },
         {
           "id": "b5",
@@ -119,8 +108,7 @@
           "marks": "1+4",
           "unit": 5,
           "text": "What are HTTP response codes? Explain the common codes and how to read them with HttpURLConnection.",
-          "hint": "Five classes 1xx–5xx. getResponseCode(), getResponseMessage(), getErrorStream().",
-          "answer": "A **response code** is the three-digit status the server sends on the first line of its response, telling the client whether the request worked.\n\n| Class | Meaning | Examples |\n|---|---|---|\n| 1xx | informational | 100 Continue |\n| 2xx | success | 200 OK, 201 Created, 204 No Content |\n| 3xx | redirection | 301 Moved Permanently, 302 Found, 304 Not Modified |\n| 4xx | client error | 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found |\n| 5xx | server error | 500 Internal Server Error, 503 Service Unavailable |\n\n```java\nHttpURLConnection c = (HttpURLConnection) new URL(\"https://example.com/x\").openConnection();\nint code = c.getResponseCode();\nSystem.out.println(code + \" \" + c.getResponseMessage());\nInputStream body = (code >= 400) ? c.getErrorStream() : c.getInputStream();\n```"
+          "hint": "Five classes 1xx–5xx. getResponseCode(), getResponseMessage(), getErrorStream()."
         }
       ]
     }

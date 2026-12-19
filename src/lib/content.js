@@ -1,5 +1,7 @@
 import { parseFrontmatter } from './frontmatter'
 import { stripMarkdown, slugify } from './markdown'
+import { applyAnswers, parseAnswerDocs } from './answers'
+import { validateSubject } from './contentSchema'
 
 /*
   Everything under /content is bundled at build time with import.meta.glob.
@@ -14,11 +16,13 @@ import { stripMarkdown, slugify } from './markdown'
   content/<subject>/model-questions.json
   content/<subject>/quiz.json
   content/<subject>/terms.json           optional — key terms for the Study Arcade games
+  content/<subject>/answers/*.md         optional — review answers for old and model questions (see answers.js)
 */
 const jsonFiles = import.meta.glob('/content/*/*.json', { eager: true, import: 'default' })
 const mdFiles = import.meta.glob(['/content/*/*.md', '/content/*/notes/**/*.md'], {
   eager: true, query: '?raw', import: 'default',
 })
+const answerFiles = import.meta.glob('/content/*/answers/**/*.md', { eager: true, query: '?raw', import: 'default' })
 
 const subjectIdOf = (path) => path.split('/')[2]
 const fileNameOf = (path) => path.split('/').pop()
@@ -70,7 +74,7 @@ function splitSections(body) {
 function buildSubject(id) {
   const get = (name, fallback) => jsonFiles[`/content/${id}/${name}.json`] ?? fallback
   const meta = get('subject', {})
-  return {
+  const subject = {
     id,
     ...meta,
     title: meta.title || id,
@@ -83,6 +87,13 @@ function buildSubject(id) {
     terms: get('terms', { terms: [] }).terms || [],
     badges: meta.badges || [],
   }
+  const docs = Object.entries(answerFiles).filter(([p]) => subjectIdOf(p) === id).map(([path, raw]) => ({ path, raw }))
+  subject.orphanAnswers = applyAnswers(subject, parseAnswerDocs(docs))
+  if (import.meta.env.DEV) {
+    const issues = validateSubject(subject).filter((i) => i.level !== 'info')
+    if (issues.length) console.warn(`[content] ${id}: ${issues.length} issue(s) — run "npm run validate" for details`, issues)
+  }
+  return subject
 }
 
 export const subjects = Object.keys(jsonFiles)

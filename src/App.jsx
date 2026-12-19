@@ -4,6 +4,8 @@ import { buildIndex } from './lib/search'
 import { useRoute } from './lib/router'
 import { useStored } from './lib/store'
 import { GameProvider, useGame } from './lib/game'
+import { go } from './lib/router'
+import { useActiveExam } from './lib/examSession'
 import Sidebar, { NAV } from './components/Sidebar'
 import MobileNav from './components/MobileNav'
 import SearchDialog from './components/SearchDialog'
@@ -18,8 +20,9 @@ import OldQuestions from './pages/OldQuestions'
 import ModelQuestions from './pages/ModelQuestions'
 import Quiz from './pages/Quiz'
 import Arcade from './pages/Arcade'
+import Exam from './pages/Exam'
 
-const PAGES = { home: Home, notes: Notes, syllabus: Syllabus, questions: OldQuestions, models: ModelQuestions, quiz: Quiz, arcade: Arcade }
+const PAGES = { home: Home, notes: Notes, syllabus: Syllabus, questions: OldQuestions, models: ModelQuestions, quiz: Quiz, arcade: Arcade, exam: Exam }
 
 export default function App() {
   if (!subjects.length) {
@@ -39,7 +42,9 @@ export default function App() {
 
 function Shell() {
   const route = useRoute()
-  const { level, state } = useGame()
+  const { level, state, toast } = useGame()
+  const activeExam = useActiveExam()
+  const examLocked = activeExam?.status === 'running'
   const [subjectId, setSubjectId] = useStored('sh:subject', subjects[0].id)
   const subject = subjects.find((s) => s.id === subjectId) || subjects[0]
   const [checked, setChecked] = useStored(`sh:${subject.id}:syllabus`, {})
@@ -54,15 +59,26 @@ function Shell() {
   }, [dark])
 
   useEffect(() => {
+    if (examLocked) { setSearchOpen(false); setMenuOpen(false); return }
     const onKey = (e) => {
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setSearchOpen(true) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [examLocked])
 
-  const pageId = route.page in PAGES ? route.page : 'home'
+  // Exam lockdown: while an attempt runs, every route stays on #/exam and the attempt's subject is shown.
+  useEffect(() => {
+    if (!examLocked) return
+    if (activeExam.subjectId !== subjectId && subjects.some((s) => s.id === activeExam.subjectId)) setSubjectId(activeExam.subjectId)
+    if (route.page !== 'exam' || route.param) {
+      if (route.page !== 'exam') toast({ kind: 'level', text: 'Exam in progress', sub: 'Study pages unlock when you submit or abort.' })
+      go('#/exam')
+    }
+  }, [examLocked, activeExam, route.page, route.param, subjectId, setSubjectId, toast])
+
+  const pageId = examLocked ? 'exam' : route.page in PAGES ? route.page : 'home'
   useEffect(() => {
     const label = NAV.find((n) => n.page === pageId)?.label
     document.title = `${label ? `${label} — ` : ''}${subject.title}`
@@ -72,6 +88,18 @@ function Shell() {
   const progress = { done: topicIds.filter((id) => checked[id]).length, total: topicIds.length }
   const Page = PAGES[pageId]
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
+
+  if (examLocked) {
+    // Distraction-free exam shell: no sidebar, search, focus timer or study pages.
+    return (
+      <div className="min-h-screen">
+        <main id="main">
+          <Exam key={`${subject.id}-exam`} subject={subject} route={route} />
+        </main>
+        <Toasts />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen">

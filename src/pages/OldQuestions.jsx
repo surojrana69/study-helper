@@ -3,7 +3,8 @@ import { unitTitle, unitsOf } from '../lib/content'
 import { useStored } from '../lib/store'
 import Tally from '../components/Tally'
 import Highlight from '../components/Highlight'
-import { SearchIcon, TickIcon } from '../components/Icons'
+import Markdown from '../components/Markdown'
+import { ChevronIcon, SearchIcon, TickIcon } from '../components/Icons'
 import { Empty } from './Notes'
 import { useGame } from '../lib/game'
 
@@ -168,6 +169,7 @@ export default function OldQuestions({ subject, route }) {
 }
 
 function QuestionRow({ q, paper, subject, topics, topicFreq, query, done, focused, onDone }) {
+  const [open, setOpen] = useState(false)
   return (
     <li id={`q-${q.id}`} className={`grid gap-x-5 gap-y-2 py-4 sm:grid-cols-[7.5rem_1fr_auto] ${focused ? 'bg-pen-soft/60 -mx-3 px-3 rounded-md' : ''}`}>
       <div className="text-sm leading-snug">
@@ -186,6 +188,20 @@ function QuestionRow({ q, paper, subject, topics, topicFreq, query, done, focuse
           ))}
           <span className="text-faint">{unitsOf(q).length ? unitsOf(q).map((u) => `Unit ${u}`).join(' and ') : unitTitle(subject, null)}</span>
         </div>
+        {q.answer && (
+          <>
+            <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
+              className={`mt-3 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-sm ${open ? 'border-pen/40 bg-pen-soft text-pen' : 'border-rule text-muted hover:border-faint hover:text-ink'}`}>
+              <ChevronIcon width={14} height={14} className={`transition-transform ${open ? 'rotate-90' : ''}`} />
+              {open ? 'Hide answer' : 'Show answer'}
+            </button>
+            {open && (
+              <div className="mt-3 rounded-md border border-rule bg-sheet px-5 py-4">
+                <Markdown source={q.answer} className="prose-notes text-[15px]" />
+              </div>
+            )}
+          </>
+        )}
       </div>
       <div>
         <button onClick={onDone} aria-pressed={done}

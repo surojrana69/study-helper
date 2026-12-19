@@ -14,10 +14,11 @@ This file is the front page of the course inside Study Helper. Keep it short and
 
 | Group | Rule | Marks |
 |---|---|---|
+| A | Attempt all — multiple choice (4 options, one correct) | 10 × 1 = 10 |
 | B | Attempt any six | 6 × 5 = 30 |
 | C | Attempt any two | 2 × 10 = 20 |
 
-Full marks 60, pass marks 24, three hours. Short-note questions are usually split 2.5 + 2.5.
+Full marks 60, pass marks 24, three hours. Short-note questions are usually split 2.5 + 2.5. Practise the whole paper under exam conditions in **Exam mode**.
 
 ## Unit map
 
@@ -36,7 +37,9 @@ Full marks 60, pass marks 24, three hours. Short-note questions are usually spli
 | 11 | IP Multicast | 2 | `unit-11-ip-multicast.md` |
 | 12 | RMI | 2 | `unit-12-rmi.md` |
 
-Every unit file follows the same four parts: **What is this chapter about?**, **Core concepts**, **Java code examples** and **Exam corner** (past questions plus a five-point cheat sheet). Mark a unit finished at the bottom of its page to earn 50 XP.
+Every unit file follows the same four parts: **What is this chapter about?**, **Core concepts**, **Java code examples** and **Exam corner** (past questions plus exam takeaways). Inside them, each concept has a short **definition**, an everyday analogy and a real **example**; every program is followed by a **line-by-line** explanation. Mark a unit finished at the bottom of its page to earn 50 XP.
+
+Review answers for old and model questions live in `answers/*.md` and show up under **Show answer** in Old questions, in Model questions, and on the Exam mode review screen.
 
 ## What keeps coming back
 
@@ -72,7 +75,16 @@ Programs that have appeared in past papers. Be able to write each one from memor
 
 Copy this skeleton into `notes/unit-XX-name.md`. The block between the `---` lines is read by the app — `unit` decides where the file is listed, which quiz and question filters link to it, and which badge it counts towards.
 
-Write analogies as quote blocks starting with `**Think of it like this:**` — the app shows them as highlighted callouts.
+Write callouts as quote blocks that start with a bold label — the app colours each kind:
+
+| Start the quote with | Shown as |
+|---|---|
+| `> **Definition:**` | blue definition box — 1–2 exam-ready sentences |
+| `> **Think of it like this:**` | yellow analogy box |
+| `> **Example:**` | green real-world / TU scenario box |
+| `> **Line by line:**` then one `> - ` bullet per key line | code explanation box under a program |
+| `> **Exam takeaways:**` | orange bullet list to memorise |
+| `> **Common mistake:**` | red warning box |
 
 ````markdown
 ---
@@ -87,21 +99,30 @@ summary: One sentence on what this unit is about.
 Two or three plain sentences.
 
 ## Core concepts
+### ServerSocket
+> **Definition:** one or two sentences you could write in the exam.
+
 - Short bullets, tables and ASCII diagrams.
 
 > **Think of it like this:** an everyday analogy for the hard idea.
 
+> **Example:** a real situation — ports, sockets, a TU or college scenario.
+
 ## Java code examples
 ```java
-// every line commented so a beginner can follow
+// a complete program that compiles
 ```
+
+> **Line by line:**
+> - `new ServerSocket(5000)` — what the line does, and why it matters.
 
 ## Exam corner
 ### Most-asked questions from this unit
 - **2024, Q10** — Socket vs ServerSocket; chat application. *(3 + 7)*
 
-### Quick revision cheat sheet
-1. ...
+### Exam takeaways
+> **Exam takeaways:**
+> - the facts to memorise
 ````
 
 ## Where everything lives
@@ -112,7 +133,8 @@ Two or three plain sentences.
 | Syllabus topics | `syllabus.json` | the syllabus changes |
 | Past papers | `old-questions.json` | a new paper comes out |
 | Model sets with hints and answers | `model-questions.json` | you write practice answers |
-| Quiz questions | `quiz.json` | you find a fact worth drilling |
+| Quiz questions (also Exam mode Group A) | `quiz.json` — 4-option MCQs | you find a fact worth drilling |
+| Review answers | `answers/*.md` | you write or improve an answer |
 | Key terms for the arcade games | `terms.json` | you meet a class, port or option worth memorising |
 | Course badges | `badges` in `subject.json` | you want a new goal to chase |
 | Notes | `notes/*.md` and this file | always |

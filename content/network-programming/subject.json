@@ -8,18 +8,66 @@
     "fullMarks": 60,
     "passMarks": 24,
     "time": "3 hours",
+    "durationMinutes": 180,
+    "warningsAtMinutes": [
+      30,
+      10,
+      1
+    ],
     "groups": [
       {
+        "id": "A",
+        "title": "Objective",
+        "rule": "Attempt all",
+        "pattern": "10 × 1 = 10",
+        "type": "objective",
+        "count": 10,
+        "attempt": 10,
+        "marks": 1,
+        "sources": [
+          "quiz"
+        ]
+      },
+      {
         "id": "B",
+        "title": "Short answer",
         "rule": "Attempt any six",
-        "pattern": "6 × 5 = 30"
+        "pattern": "6 × 5 = 30",
+        "type": "descriptive",
+        "count": 7,
+        "attempt": 6,
+        "marks": 5,
+        "sources": [
+          "model",
+          "old"
+        ]
       },
       {
         "id": "C",
+        "title": "Long answer",
         "rule": "Attempt any two",
-        "pattern": "2 × 10 = 20"
+        "pattern": "2 × 10 = 20",
+        "type": "long",
+        "count": 3,
+        "attempt": 2,
+        "marks": 10,
+        "sources": [
+          "model",
+          "old"
+        ]
       }
-    ]
+    ],
+    "integrity": {
+      "fullscreen": true,
+      "graceSeconds": 15,
+      "maxStrikes": 3,
+      "blockClipboard": true,
+      "blockShortcuts": true,
+      "shuffleQuestions": true,
+      "shuffleOptions": true,
+      "singleSession": true,
+      "submitEndpoint": ""
+    }
   },
   "units": [
     {

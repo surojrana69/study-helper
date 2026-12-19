@@ -4,7 +4,7 @@ import { unitsOf } from '../lib/content'
 import Ring from '../components/Ring'
 import Tally from '../components/Tally'
 import BadgeIcon from '../components/BadgeIcon'
-import { BoltIcon, BookIcon, CardsIcon, FlameIcon, PuzzleIcon, TargetIcon, TickIcon, TimerIcon } from '../components/Icons'
+import { BoltIcon, BookIcon, CardsIcon, ExamIcon, FlameIcon, PuzzleIcon, ShieldIcon, TargetIcon, TickIcon, TimerIcon } from '../components/Icons'
 
 const greeting = () => {
   const h = new Date().getHours()
@@ -12,7 +12,7 @@ const greeting = () => {
 }
 
 export default function Home({ subject, checked, progress }) {
-  const { state, level, streak, badgesFor, patch } = useGame()
+  const { state, level, streak, badgesFor, patch, examStats } = useGame()
   const sid = subject.id
   const goal = state.dailyGoal || 60
   const days = lastDays(state.log, 7)
@@ -138,6 +138,9 @@ export default function Home({ subject, checked, progress }) {
         </a>
       </section>
 
+      {/* exam mode */}
+      <ExamCard subject={subject} stats={examStats} daysLeft={daysLeft} />
+
       {/* quick start */}
       <section className="mt-10">
         <h2 className="text-xl font-extrabold tracking-tight">Quick start</h2>
@@ -253,6 +256,32 @@ function ContinueCard({ subject, last, nextUnit }) {
         <p className="mt-4 text-sm opacity-80">Next unfinished unit: {nextUnit.unit}. {nextUnit.title}</p>
       )}
     </a>
+  )
+}
+
+function ExamCard({ subject, stats, daysLeft }) {
+  const e = subject.exam || {}
+  const minutes = e.durationMinutes || 180
+  return (
+    <section className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-ink/80 bg-sheet p-5 sm:flex-nowrap">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink text-paper"><ExamIcon width={24} height={24} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-lg font-extrabold leading-tight">TU mock exam</p>
+        <p className="mt-0.5 text-sm text-muted">
+          {minutes / 60} hours · {e.fullMarks || 60} marks · Groups {(e.groups || []).map((g) => g.id).join(', ') || 'A, B, C'} · fullscreen, study aids locked
+          {daysLeft > 0 && daysLeft <= 30 ? ` · ${daysLeft} days to the real one` : ''}
+        </p>
+        {stats?.graded > 0 && (
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+            <ShieldIcon width={13} height={13} /> {stats.graded} graded, best {Math.round(stats.bestPercent)}%{stats.verifiedPasses ? `, ${stats.verifiedPasses} passed` : ''}
+          </p>
+        )}
+      </div>
+      <div className="flex w-full gap-2 sm:w-auto">
+        <a href="#/exam" className="flex-1 rounded-lg border border-rule px-4 py-2.5 text-center font-bold hover:border-faint sm:flex-none">Options</a>
+        <a href="#/exam?start=mock" className="flex-1 rounded-lg bg-pen px-4 py-2.5 text-center font-extrabold text-sheet hover:opacity-90 sm:flex-none">Start mock exam</a>
+      </div>
+    </section>
   )
 }
 

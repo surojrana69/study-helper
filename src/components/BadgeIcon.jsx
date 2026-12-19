@@ -5,6 +5,7 @@ const MAP = {
   cards: I.CardsIcon, timer: I.TimerIcon, star: I.StarIcon, plug: I.PlugIcon, server: I.ServerIcon,
   lock: I.LockIcon, send: I.SendIcon, remote: I.RemoteIcon, flag: I.FlagIcon, check: I.TickIcon,
   book: I.BookIcon, paper: I.PaperIcon, trophy: I.TrophyIcon,
+  shield: I.ShieldIcon, exam: I.ExamIcon, clock: I.ClockIcon,
 }
 
 /** A round enamel-pin style medal. Locked badges show a progress arc instead of colour. */

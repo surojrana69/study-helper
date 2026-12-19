@@ -4,10 +4,11 @@ import { renderMarkdown } from '../lib/markdown'
 /**
  * Renders trusted Markdown (your own files). Adds copy buttons to code blocks
  * and, when `query` is set, marks every match in the rendered text.
+ * Pass `safe` for text a person typed (exam answers): raw HTML is escaped.
  */
-export default function Markdown({ source, query = '', dropFirstH1 = false, className = 'prose-notes', onToc }) {
+export default function Markdown({ source, query = '', dropFirstH1 = false, safe = false, className = 'prose-notes', onToc }) {
   const ref = useRef(null)
-  const { html, toc } = useMemo(() => renderMarkdown(source, { dropFirstH1 }), [source, dropFirstH1])
+  const { html, toc } = useMemo(() => renderMarkdown(source, { dropFirstH1, safe }), [source, dropFirstH1, safe])
 
   useEffect(() => { onToc?.(toc) }, [toc, onToc])
 

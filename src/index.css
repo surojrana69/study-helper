@@ -123,6 +123,17 @@ mark {
 .dark .prose-notes blockquote { background: color-mix(in srgb, var(--color-marker) 30%, var(--color-sheet)); }
 .prose-notes blockquote > * + * { margin-top: .5em; }
 .prose-notes blockquote strong:first-child { display: block; font-size: .85em; color: var(--color-muted); margin-bottom: .15em; }
+/* Callouts: > **Definition:** / **Example:** / **Exam takeaways:** / **Line by line:** / **Common mistake:** */
+.prose-notes blockquote.callout-definition { background: var(--color-pen-soft); border-left-color: var(--color-pen); }
+.prose-notes blockquote.callout-definition strong:first-child { color: var(--color-pen); }
+.prose-notes blockquote.callout-example { background: var(--color-green-soft); border-left-color: var(--color-green); }
+.prose-notes blockquote.callout-example strong:first-child { color: var(--color-green); }
+.prose-notes blockquote.callout-takeaway { background: var(--color-flame-soft); border-left-color: var(--color-flame); }
+.prose-notes blockquote.callout-takeaway strong:first-child { color: var(--color-flame); }
+.prose-notes blockquote.callout-warn { background: var(--color-red-soft); border-left-color: var(--color-red); }
+.prose-notes blockquote.callout-warn strong:first-child { color: var(--color-red); }
+.prose-notes blockquote.callout-lines { background: var(--color-sheet); border: 1px solid var(--color-rule); border-left: 4px solid var(--color-faint); border-radius: 4px 8px 8px 4px; font-size: .95em; }
+.prose-notes blockquote.callout-lines li > code:first-child { font-weight: 600; }
 .prose-notes hr { border: 0; border-top: 1px solid var(--color-rule); margin: 2em 0; }
 .prose-notes :not(pre) > code {
   font-family: var(--font-mono); font-size: .86em;
@@ -202,3 +213,6 @@ mark {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* Exam answer preview: no copy buttons on the student's own code */
+.exam-preview .code-bar button { display: none; }

@@ -9,6 +9,9 @@
        practised: 30                   old questions marked practised
        allNotes: true                  finish every unit's notes
   Every rule in a badge must be met. Progress is the average of the parts.
+
+  Exam badges read g.exam, which GameProvider fills from the signed exam ledger
+  (examReceipt.js → verifyLedger). Hand-edited attempts fail verification and do not count.
 */
 const frac = (value, target) => Math.max(0, Math.min(1, target ? value / target : 0))
 
@@ -22,6 +25,9 @@ export const GENERAL_BADGES = [
   { id: 'flash-50', title: 'Card Memory', icon: 'cards', description: 'Mark 50 flashcards as "Got it".', test: (g) => frac(g.counters['flash-got'] || 0, 50) },
   { id: 'deep-focus', title: 'Deep Focus', icon: 'timer', description: 'Complete four focus sessions.', test: (g) => frac(g.counters.pomodoros || 0, 4) },
   { id: 'level-5', title: 'Level 5', icon: 'star', description: 'Reach level 5.', test: (g) => frac(g.xp, 1000) },
+  { id: 'exam-ready', title: 'Exam Ready', icon: 'exam', description: 'Pass a full mock or past paper in Exam mode.', test: (g) => frac(g.exam?.verifiedPasses || 0, 1) },
+  { id: 'clean-sheet', title: 'Clean Sheet', icon: 'shield', description: 'Pass a full paper in Exam mode with zero integrity strikes.', test: (g) => frac(g.exam?.cleanPasses || 0, 1) },
+  { id: 'distinction', title: 'Distinction', icon: 'trophy', description: 'Score 80% or more in a TU Standard Mock.', test: (g) => frac(g.exam?.bestMockPercent || 0, 80) },
 ]
 
 export function subjectBadgeProgress(rule, { subject, game, checked, practised }) {

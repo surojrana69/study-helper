@@ -1,9 +1,10 @@
-import { BookIcon, GamepadIcon, HomeIcon, MoreIcon, TargetIcon } from './Icons'
+import { BookIcon, ExamIcon, GamepadIcon, HomeIcon, MoreIcon, TargetIcon } from './Icons'
 
 const TABS = [
   { page: 'home', label: 'Home', icon: HomeIcon },
   { page: 'notes', label: 'Notes', icon: BookIcon },
   { page: 'quiz', label: 'Quiz', icon: TargetIcon },
+  { page: 'exam', label: 'Exam', icon: ExamIcon },
   { page: 'arcade', label: 'Arcade', icon: GamepadIcon },
 ]
 
@@ -11,7 +12,7 @@ const TABS = [
 export default function MobileNav({ page, onMore }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick navigation">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {TABS.map(({ page: p, label, icon: Icon }) => (
           <li key={p}>
             <a href={`#/${p}`} aria-current={page === p ? 'page' : undefined}

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { GENERAL_BADGES, subjectBadgeProgress } from './badges'
+import { verifyLedger } from './examReceipt'
 
 /*
   Everything about XP, levels, streaks and badges lives in one localStorage key: "sh:game".
@@ -95,6 +96,15 @@ export function GameProvider({ subjects, children }) {
   const [burst, setBurst] = useState(0)
   const ref = useRef(state)
   ref.current = state
+  // Exam stats come from the signed exam ledger, not from "sh:game", so editing XP by hand cannot fake exam badges.
+  const [examStats, setExamStats] = useState({})
+  useEffect(() => {
+    let alive = true
+    const load = () => verifyLedger().then((v) => { if (alive) setExamStats(v.stats) }).catch(() => {})
+    load()
+    window.addEventListener('exam:ledger', load)
+    return () => { alive = false; window.removeEventListener('exam:ledger', load) }
+  }, [])
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* ignore */ } }, [state])
 
@@ -133,6 +143,7 @@ export function GameProvider({ subjects, children }) {
     const g = {
       ...state,
       bestStreak: streak.best,
+      exam: examStats,
       bestOf: (k) => Math.max(0, ...Object.entries(state.best).filter(([x]) => x.startsWith(`${k}:`)).map(([, v]) => v)),
       lowestOf: (k) => Math.min(Infinity, ...Object.entries(state.best).filter(([x]) => x.startsWith(`${k}:`)).map(([, v]) => v)),
     }
@@ -144,7 +155,7 @@ export function GameProvider({ subjects, children }) {
     const general = GENERAL_BADGES.map((b) => ({ ...b, progress: b.test(g) }))
     const own = (subject?.badges || []).map((b) => ({ ...b, id: `${subject.id}:${b.id}`, progress: subjectBadgeProgress(b.rule || {}, ctx) }))
     return [...own, ...general].map((b) => ({ ...b, earnedAt: state.badges[b.id] || null }))
-  }, [state, streak.best])
+  }, [state, streak.best, examStats])
 
   // Unlock badges whenever progress changes.
   useEffect(() => {
@@ -163,9 +174,9 @@ export function GameProvider({ subjects, children }) {
   }, [badgesFor, subjects, toast])
 
   const value = useMemo(() => ({
-    state, award, patch, setLast, resetAll, toast, toasts, burst, streak, level, badgesFor,
+    state, award, patch, setLast, resetAll, toast, toasts, burst, streak, level, badgesFor, examStats,
     unset: (key) => dispatch({ type: 'unset', key }),
-  }), [state, award, patch, setLast, resetAll, toast, toasts, burst, streak, level, badgesFor])
+  }), [state, award, patch, setLast, resetAll, toast, toasts, burst, streak, level, badgesFor, examStats])
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>
 }

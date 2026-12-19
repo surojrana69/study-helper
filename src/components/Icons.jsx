@@ -33,3 +33,8 @@ export const RemoteIcon = (p) => <svg {...base} {...p}><rect x="3" y="5" width="
 export const FlagIcon = (p) => <svg {...base} {...p}><path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11" /></svg>
 export const TrophyIcon = (p) => <svg {...base} {...p}><path d="M8 4.5h8v5a4 4 0 0 1-8 0ZM8 6.5H4.5a3.5 3.5 0 0 0 3.6 3.5M16 6.5h3.5a3.5 3.5 0 0 1-3.6 3.5M12 13.5v3.5M8.5 20h7M9.5 17h5" /></svg>
 export const MoreIcon = (p) => <svg {...base} {...p}><circle cx="5.5" cy="12" r="1.2" fill="currentColor" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /><circle cx="18.5" cy="12" r="1.2" fill="currentColor" /></svg>
+export const ShieldIcon = (p) => <svg {...base} {...p}><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6Z" /><path d="m9 12 2.2 2.2L15.5 10" /></svg>
+export const ExamIcon = (p) => <svg {...base} {...p}><path d="M9 4.5H6.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1H15" /><rect x="9" y="3" width="6" height="3" rx="1" /><path d="M8.5 11h7M8.5 14.5h4" /><circle cx="15.5" cy="17" r="2.2" /><path d="M15.5 16v1.1l.7.5" /></svg>
+export const ClockIcon = (p) => <svg {...base} {...p}><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></svg>
+export const CodeIcon = (p) => <svg {...base} {...p}><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" /></svg>
+export const EyeIcon = (p) => <svg {...base} {...p}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>
